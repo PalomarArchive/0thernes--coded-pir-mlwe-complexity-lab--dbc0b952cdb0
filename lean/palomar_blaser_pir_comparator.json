@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "TriadFrontier.Palomar.t3m_blaser_five_halves_matmul_bound",
+    "TriadFrontier.Palomar.t3h_strassen_winograd_exact_rank_seven",
+    "TriadFrontier.Palomar.t3i_brockett_dobkin_rectangular_and_quadratic_matmul_bound",
+    "TriadFrontier.Palomar.t1k_linear_rank_soundness_and_pir_protocol",
+    "TriadFrontier.Palomar.t1l_f101_certified_pir_existence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
