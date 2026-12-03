@@ -33,9 +33,8 @@ open TriadFrontier.AlgebraCore
 -- ============================================================================
 
 /-- Product of `n` diagonal entries over any commutative ring `R`. -/
-def lowerTriDet {R : Type} [CommRing R] : Nat → (Nat → R) → R
-  | 0, _ => 1
-  | n + 1, diag => lowerTriDet n diag * diag n
+def lowerTriDet {R : Type} [CommRing R] (n : Nat) (diag : Nat → R) : R :=
+  Nat.rec (1 : R) (fun k ih => ih * diag k) n
 
 /-- Indicator diagonal with `q` in indices `< m` and `1` elsewhere. -/
 def mlweBasisDiag {R : Type} [CommRing R] (m : Nat) (q : R) (i : Nat) : R :=
@@ -45,6 +44,9 @@ def mlweBasisDiag {R : Type} [CommRing R] (m : Nat) (q : R) (i : Nat) : R :=
 def kannanBasisDiag {R : Type} [CommRing R] (m : Nat) (q : R) (i : Nat) : R :=
   if i < m then q else 1
 
+private theorem lowerTriDet_succ_eq {R : Type} [CommRing R] (n : Nat) (diag : Nat → R) :
+    lowerTriDet (n + 1) diag = lowerTriDet n diag * diag n := rfl
+
 theorem lowerTriDet_mlwe_prefix {R : Type} [CommRing R] (m : Nat) (q : R) :
     lowerTriDet m (mlweBasisDiag m q) = rPow q m := by
   have hgen : ∀ t, t ≤ m → lowerTriDet t (mlweBasisDiag m q) = rPow q t := by
@@ -53,7 +55,7 @@ theorem lowerTriDet_mlwe_prefix {R : Type} [CommRing R] (m : Nat) (q : R) :
     | zero => intro _; rfl
     | succ r ih =>
       intro hlt
-      simp only [lowerTriDet, rPow_succ]
+      simp only [lowerTriDet_succ_eq, rPow_succ]
       rw [ih (Nat.le_of_succ_le hlt)]
       have hcond : r < m := hlt
       simp [mlweBasisDiag, hcond]
@@ -64,7 +66,7 @@ theorem lowerTriDet_mlwe_full {R : Type} [CommRing R] (m k : Nat) (q : R) :
   induction k with
   | zero => simpa using lowerTriDet_mlwe_prefix m q
   | succ r ih =>
-    rw [Nat.add_succ, lowerTriDet, ih]
+    rw [Nat.add_succ, lowerTriDet_succ_eq, ih]
     have hnot : ¬ (m + r < m) := by omega
     simp [mlweBasisDiag, hnot, mul_one]
 
@@ -896,36 +898,37 @@ theorem t2g_qgtl_renyi_variational_bridge_and_dyadic512 :
 
 /-- Pure-`Nat` sum of `N` terms `f 0 + ... + f (N - 1)`. -/
 def sumNatML (N : Nat) (f : Nat → Nat) : Nat :=
-  match N with
-  | 0 => 0
-  | n + 1 => sumNatML n f + f n
+  Nat.rec (0 : Nat) (fun n ih => ih + f n) N
+
+private theorem sumNatML_zero_eq (f : Nat → Nat) : sumNatML 0 f = 0 := rfl
+private theorem sumNatML_succ_eq (n : Nat) (f : Nat → Nat) : sumNatML (n + 1) f = sumNatML n f + f n := rfl
 
 theorem sumNatML_congr {N : Nat} {f g : Nat → Nat} (h : ∀ i, i < N → f i = g i) :
     sumNatML N f = sumNatML N g := by
   induction N with
   | zero => rfl
   | succ n ih =>
-    simp only [sumNatML]
+    simp only [sumNatML_succ_eq]
     rw [ih (fun i hi => h i (Nat.lt_succ_of_lt hi)), h n (Nat.lt_succ_self n)]
 
 theorem sumNatML_add (N : Nat) (f g : Nat → Nat) :
     sumNatML N (fun i => f i + g i) = sumNatML N f + sumNatML N g := by
   induction N with
   | zero => rfl
-  | succ n ih => simp only [sumNatML, ih]; omega
+  | succ n ih => simp only [sumNatML_succ_eq, ih]; omega
 
 theorem sumNatML_mul_left (N : Nat) (c : Nat) (f : Nat → Nat) :
     c * sumNatML N f = sumNatML N (fun i => c * f i) := by
   induction N with
-  | zero => simp [sumNatML]
-  | succ n ih => simp only [sumNatML, Nat.mul_add, ih]
+  | zero => simp [sumNatML_zero_eq]
+  | succ n ih => simp only [sumNatML_succ_eq, Nat.mul_add, ih]
 
 theorem sumNatML_le {N : Nat} {f g : Nat → Nat} (h : ∀ i, i < N → f i ≤ g i) :
     sumNatML N f ≤ sumNatML N g := by
   induction N with
   | zero => exact Nat.le_refl 0
   | succ n ih =>
-    simp only [sumNatML]
+    simp only [sumNatML_succ_eq]
     have h1 := ih (fun i hi => h i (Nat.lt_succ_of_lt hi))
     have h2 := h n (Nat.lt_succ_self n)
     omega
@@ -1259,12 +1262,12 @@ theorem nat_weighted_cs (N M : Nat) (K p q w : Nat → Nat)
     sumNatML N (fun i => K i * q i) * sumNatML N (fun i => K i * (p i * p i * w i)) := by
   have _ := hM
   induction N with
-  | zero => simp [sumNatML]
+  | zero => simp [sumNatML_zero_eq]
   | succ n ih =>
     have hqn : ∀ i, i < n → w i * q i = M := fun i hi => hqw i (Nat.lt_succ_of_lt hi)
     have hih := ih hqn
     have hlast := hqw n (Nat.lt_succ_self n)
-    simp only [sumNatML]
+    simp only [sumNatML_succ_eq]
     let S1 := sumNatML n (fun i => K i * p i)
     let Q1 := sumNatML n (fun i => K i * q i)
     let R1 := sumNatML n (fun i => K i * (p i * p i * w i))
@@ -1331,37 +1334,37 @@ private theorem sumNatML_swap (L N : Nat) (f : Nat → Nat → Nat) :
     sumNatML N (fun i => sumNatML L (fun j => f j i)) := by
   induction L with
   | zero =>
-    simp only [sumNatML]
+    simp only [sumNatML_zero_eq]
     induction N with
     | zero => rfl
-    | succ n ih => simp only [sumNatML, ← ih]
+    | succ n ih => simp only [sumNatML_succ_eq, ← ih]
   | succ l ihl =>
-    simp only [sumNatML, ihl]
+    simp only [sumNatML_succ_eq, ihl]
     clear ihl
     induction N with
     | zero => rfl
     | succ n ihn =>
-      simp only [sumNatML]
+      simp only [sumNatML_succ_eq]
       omega
 
 private theorem sumNatML_mul_left' (N c : Nat) (f : Nat → Nat) :
     sumNatML N (fun i => c * f i) = c * sumNatML N f := by
   induction N with
-  | zero => simp [sumNatML]
-  | succ n ih => simp only [sumNatML, ih, Nat.mul_add]
+  | zero => simp [sumNatML_zero_eq]
+  | succ n ih => simp only [sumNatML_succ_eq, ih, Nat.mul_add]
 
 private theorem sumNatML_mul_right' (N c : Nat) (f : Nat → Nat) :
     sumNatML N (fun i => f i * c) = sumNatML N f * c := by
   induction N with
-  | zero => simp [sumNatML]
-  | succ n ih => simp only [sumNatML, ih, Nat.add_mul]
+  | zero => simp [sumNatML_zero_eq]
+  | succ n ih => simp only [sumNatML_succ_eq, ih, Nat.add_mul]
 
 private theorem sumNatML_le_of_le (N : Nat) (f g : Nat → Nat)
     (h : ∀ i, i < N → f i ≤ g i) : sumNatML N f ≤ sumNatML N g := by
   induction N with
-  | zero => simp [sumNatML]
+  | zero => simp [sumNatML_zero_eq]
   | succ n ih =>
-    simp only [sumNatML]
+    simp only [sumNatML_succ_eq]
     exact Nat.add_le_add (ih (fun i hi => h i (Nat.lt_succ_of_lt hi))) (h n (Nat.lt_succ_self n))
 
 private theorem sumNatML_congr' (N : Nat) (f g : Nat → Nat)
@@ -1369,7 +1372,7 @@ private theorem sumNatML_congr' (N : Nat) (f g : Nat → Nat)
   induction N with
   | zero => rfl
   | succ n ih =>
-    simp only [sumNatML]
+    simp only [sumNatML_succ_eq]
     rw [ih (fun i hi => h i (Nat.lt_succ_of_lt hi)), h n (Nat.lt_succ_self n)]
 
 /-- **Pure-Integer Data-Processing Inequality (DPI) for Rényi-2 / Pearson χ² (`renyi2_dpi_nat`):**
@@ -1416,15 +1419,15 @@ def prodNatPow (N : Nat) (f : Nat → Nat) : Nat → Nat → Nat
 private theorem sumNatML_split_prod (A B : Nat) (f : Nat → Nat) :
     sumNatML (A * B) f = sumNatML A (fun q => sumNatML B (fun r => f (q * B + r))) := by
   induction A with
-  | zero => simp [sumNatML]
+  | zero => simp [sumNatML_zero_eq]
   | succ a ih =>
     have hadd : ∀ (base len : Nat) (g : Nat → Nat),
         sumNatML (base + len) g = sumNatML base g + sumNatML len (fun r => g (base + r)) := by
       intro base len g
       induction len with
-      | zero => simp [sumNatML]
-      | succ l ihl => rw [Nat.add_succ, sumNatML, ihl, sumNatML, Nat.add_assoc]
-    rw [Nat.succ_mul, hadd (a * B) B f, ih, sumNatML]
+      | zero => simp [sumNatML_zero_eq]
+      | succ l ihl => rw [Nat.add_succ, sumNatML_succ_eq, ihl, sumNatML_succ_eq, Nat.add_assoc]
+    rw [Nat.succ_mul, hadd (a * B) B f, ih, sumNatML_succ_eq]
 
 /-- **Exact All-Order Rényi-`(r+1)` Tensorization Identity (`renyi_tensorization_nat`):**
     For EVERY integer order `r ≥ 1` and EVERY dimension `m : Nat`,
@@ -1433,7 +1436,7 @@ theorem renyi_tensorization_nat (N r m : Nat) (p w : Nat → Nat) (hN : 0 < N) :
     sumNatML (N ^ m) (fun x => (prodNatPow N p m x) ^ (r + 1) * (prodNatPow N w m x) ^ r) =
     (sumNatML N (fun i => p i ^ (r + 1) * w i ^ r)) ^ m := by
   induction m with
-  | zero => simp [sumNatML, prodNatPow]
+  | zero => simp [sumNatML_succ_eq, sumNatML_zero_eq, prodNatPow]
   | succ k ih =>
     rw [Nat.pow_succ, sumNatML_split_prod (N ^ k) N]
     have hinner : ∀ q, q < N ^ k →

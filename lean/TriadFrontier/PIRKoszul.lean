@@ -929,21 +929,25 @@ theorem allBelow_true_iff (n : Nat) (p : Nat → Bool) :
     | inl heq => subst heq; exact h2
     | inr hlt => exact ih h1 i hlt
 
+private theorem evalFuncGo_eq_zero (c : Nat → Int) (f : Nat → Nat) : evalFuncGo c f 0 = 0 := rfl
+private theorem evalFuncGo_eq_succ (c : Nat → Int) (f : Nat → Nat) (j : Nat) :
+    evalFuncGo c f (j + 1) = evalFuncGo c f j + c (j + 1) * Int.ofNat (f (j + 1)) := rfl
+
 theorem evalFuncGo_congr (c : Nat → Int) (f g : Nat → Nat) (N : Nat)
     (h : ∀ m, 1 ≤ m → m ≤ N → f m = g m) :
     evalFuncGo c f N = evalFuncGo c g N := by
   induction N with
   | zero => rfl
   | succ j ih =>
-    simp only [evalFuncGo]
+    simp only [evalFuncGo_eq_succ]
     rw [ih (fun m h1 h2 => h m h1 (Nat.le_succ_of_le h2)), h (j + 1) (by omega) (Nat.le_refl _)]
 
 theorem evalFuncGo_scale (c : Nat → Int) (a : Nat) (f : Nat → Nat) (N : Nat) :
     evalFuncGo c (fun m => a * f m) N = (a : Int) * evalFuncGo c f N := by
   induction N with
-  | zero => simp [evalFuncGo]
+  | zero => simp [evalFuncGo_eq_zero]
   | succ j ih =>
-    simp only [evalFuncGo, ih, Int.mul_add]
+    simp only [evalFuncGo_eq_succ, ih, Int.mul_add]
     congr 1
     have hcast : Int.ofNat (a * f (j + 1)) = (a : Int) * Int.ofNat (f (j + 1)) := Int.natCast_mul a (f (j + 1))
     rw [hcast, ← Int.mul_assoc, Int.mul_comm (c (j + 1)) (a : Int), Int.mul_assoc]
@@ -951,9 +955,9 @@ theorem evalFuncGo_scale (c : Nat → Int) (a : Nat) (f : Nat → Nat) (N : Nat)
 theorem evalFuncGo_add (c : Nat → Int) (f g : Nat → Nat) (N : Nat) :
     evalFuncGo c (fun m => f m + g m) N = evalFuncGo c f N + evalFuncGo c g N := by
   induction N with
-  | zero => simp [evalFuncGo]
+  | zero => simp [evalFuncGo_eq_zero]
   | succ j ih =>
-    simp only [evalFuncGo, ih]
+    simp only [evalFuncGo_eq_succ, ih]
     have hcast : Int.ofNat (f (j + 1) + g (j + 1)) = Int.ofNat (f (j + 1)) + Int.ofNat (g (j + 1)) :=
       Int.natCast_add (f (j + 1)) (g (j + 1))
     rw [hcast, Int.mul_add]; omega
@@ -961,7 +965,7 @@ theorem evalFuncGo_add (c : Nat → Int) (f g : Nat → Nat) (N : Nat) :
 theorem evalFuncGo_zero (c : Nat → Int) (N : Nat) : evalFuncGo c (fun _ => 0) N = 0 := by
   induction N with
   | zero => rfl
-  | succ j ih => simp only [evalFuncGo, ih]; change 0 + c (j + 1) * 0 = 0; simp
+  | succ j ih => simp only [evalFuncGo_eq_succ, ih]; change 0 + c (j + 1) * 0 = 0; simp
 
 theorem evalFunc4_congr (c : Nat → Int) (f g : Nat → Nat)
     (h : ∀ m, 1 ≤ m → m ≤ 15 → f m = g m) : evalFunc4 c f = evalFunc4 c g :=

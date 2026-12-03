@@ -29,38 +29,40 @@ open TriadFrontier.AlgebraCore
 -- Section 1: Ring Homomorphism `intToR : Int → R` over ANY `CommRing R`
 -- ============================================================================
 
-def natToR {R : Type} [CommRing R] : Nat → R
-  | 0 => 0
-  | k + 1 => natToR k + 1
+def natToR {R : Type} [CommRing R] (n : Nat) : R :=
+  Nat.rec (0 : R) (fun _ ih => ih + 1) n
 
 def intToR {R : Type} [CommRing R] : Int → R
   | Int.ofNat n => natToR n
   | Int.negSucc n => -(natToR (n + 1))
 
+private theorem natToR_zero_eq {R : Type} [CommRing R] : natToR (R := R) 0 = 0 := rfl
+private theorem natToR_succ_eq {R : Type} [CommRing R] (k : Nat) : natToR (R := R) (k + 1) = natToR k + 1 := rfl
+
 theorem natToR_add {R : Type} [CommRing R] (a b : Nat) :
     natToR (R := R) (a + b) = natToR a + natToR b := by
   induction b with
-  | zero => simp [natToR, add_zero]
-  | succ k ih => rw [Nat.add_succ, natToR, natToR, ih, CommRing.add_assoc]
+  | zero => simp [natToR_zero_eq, add_zero]
+  | succ k ih => rw [Nat.add_succ, natToR_succ_eq, natToR_succ_eq, ih, CommRing.add_assoc]
 
 theorem natToR_mul {R : Type} [CommRing R] (a b : Nat) :
     natToR (R := R) (a * b) = natToR a * natToR b := by
   induction b with
-  | zero => simp [natToR, mul_zero]
+  | zero => simp [natToR_zero_eq, mul_zero]
   | succ k ih =>
-    rw [Nat.mul_succ, natToR_add, natToR, CommRing.left_distrib, ih, mul_one]
+    rw [Nat.mul_succ, natToR_add, natToR_succ_eq, CommRing.left_distrib, ih, mul_one]
 
 theorem intToR_zero {R : Type} [CommRing R] : intToR (R := R) 0 = 0 := rfl
 
 theorem intToR_one {R : Type} [CommRing R] : intToR (R := R) 1 = 1 := by
-  simp [intToR, natToR, CommRing.zero_add]
+  simp [intToR, natToR_succ_eq, natToR_zero_eq, CommRing.zero_add]
 
 theorem intToR_neg {R : Type} [CommRing R] (a : Int) :
     intToR (R := R) (-a) = -(intToR a) := by
   cases a with
   | ofNat n =>
     cases n with
-    | zero => simp [intToR, natToR, neg_zero]
+    | zero => simp [intToR, natToR_zero_eq, neg_zero]
     | succ k => rfl
   | negSucc n =>
     have h : -(Int.negSucc n) = Int.ofNat (n + 1) := rfl

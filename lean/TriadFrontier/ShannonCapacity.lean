@@ -76,11 +76,17 @@ theorem prodR_ne_zero {F : Type} [SimpleField F] :
     exact h1 hinv
 
 /-- Recursive coordinate check for strong-product adjacency `G^{⊠ t}`. -/
-def strongPowAdjGo (n : Nat) (adj : Nat → Nat → Bool) (x y : Nat) : Nat → Bool
-  | 0 => true
-  | d + 1 =>
+def strongPowAdjGo (n : Nat) (adj : Nat → Nat → Bool) (x y t : Nat) : Bool :=
+  Nat.rec true (fun d ih =>
     let xd := digit n x d; let yd := digit n y d
-    (xd == yd || adj xd yd) && strongPowAdjGo n adj x y d
+    (xd == yd || adj xd yd) && ih) t
+
+private theorem strongPowAdjGo_zero (n : Nat) (adj : Nat → Nat → Bool) (x y : Nat) :
+    strongPowAdjGo n adj x y 0 = true := rfl
+
+private theorem strongPowAdjGo_succ (n : Nat) (adj : Nat → Nat → Bool) (x y d : Nat) :
+    strongPowAdjGo n adj x y (d + 1) =
+      ((digit n x d == digit n y d || adj (digit n x d) (digit n y d)) && strongPowAdjGo n adj x y d) := rfl
 
 /-- Strong-product adjacency on `G^{⊠ t}` (vertices encoded in `[0, n^t)`):
     two distinct vertices `x ≠ y` are adjacent iff in every coordinate `d < t`,
@@ -272,10 +278,10 @@ theorem strongPowAdj_false_exists_nonedge (n : Nat) (adj : Nat → Nat → Bool)
       ∃ d, d < m ∧ digit n x d ≠ digit n y d ∧ adj (digit n x d) (digit n y d) = false := by
     intro m
     induction m with
-    | zero => intro h; simp [strongPowAdjGo] at h
+    | zero => intro h; simp [strongPowAdjGo_zero] at h
     | succ m' ih =>
       intro h
-      simp only [strongPowAdjGo] at h
+      simp only [strongPowAdjGo_succ] at h
       cases h1 : (digit n x m' == digit n y m' || adj (digit n x m') (digit n y m'))
       · have hne' : digit n x m' ≠ digit n y m' := by
           intro heq; simp [heq] at h1
@@ -1501,7 +1507,7 @@ theorem strongPowAdj_false_of_exists_nonedge (n : Nat) (adj : Nat → Nat → Bo
       induction m with
       | zero => omega
       | succ m' ih =>
-        simp only [strongPowAdjGo]
+        simp only [strongPowAdjGo_succ]
         cases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hm) with
         | inl heq =>
           rw [← heq]

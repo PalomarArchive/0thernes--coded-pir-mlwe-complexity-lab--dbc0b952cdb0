@@ -374,7 +374,7 @@ def sumGrid {α : Type} (S : List α) : {n : Nat} → ((Fin n → α) → Nat) �
       | [] => 0
       | x :: xs =>
         sumGrid S (n := n) (fun a' => g (fun i =>
-          if h : i.val = 0 then x else a' ⟨i.val - 1, by omega⟩)) + go xs
+          if h : i.val = 0 then x else a' ⟨i.val - 1, Nat.sub_lt_left_of_lt_add (Nat.pos_of_ne_zero h) (Nat.lt_of_lt_of_eq i.isLt (Nat.add_comm n 1))⟩)) + go xs
     go S
 
 /-- Exact count of roots of `f : (Fin n → F) → F` in `S^n` (expressed cleanly via `sumGrid`). -/

@@ -272,7 +272,9 @@ theorem nonvac_all_hypotheses :
         induction k with
         | zero => exact Int.le_refl 0
         | succ m ih =>
-          simp only [evalFuncGo, Int.one_mul]
+          have hstep : evalFuncGo (fun _ => (1 : Int)) f (m + 1) =
+              evalFuncGo (fun _ => (1 : Int)) f m + 1 * Int.ofNat (f (m + 1)) := rfl
+          rw [hstep, Int.one_mul]
           have hpos : (0 : Int) ≤ Int.ofNat (f (m + 1)) := Int.natCast_nonneg _
           omega
       exact hnn 15 _

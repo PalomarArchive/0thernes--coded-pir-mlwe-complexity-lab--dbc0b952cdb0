@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # SPDX-License-Identifier: Apache-2.0
-version: v0.4
-release_version: 5.4.0
+version: "v0.4"
+release_version: "5.4.0"
 project:
   name: Koszul-Veronese Flag-Private Coded Byzantine PIR, Module-LWE Reduction Obstructions, and Complexity-Theoretic
     Bridges
@@ -63,7 +63,9 @@ sources:
 - title: Koszul-Veronese Byzantine Private Information Retrieval, MLWE Reduction Tightness, and Machine-Checked
     Complexity-Barrier Bridges (v5.4.0)
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - name: Alexander Stephen Donahue
+    github: 0thernes
+    orcid: 0009-0006-8168-9648
   id: https://github.com/0thernes/coded-pir-mlwe-complexity-lab
   type: original-proof
   relationship: other
@@ -72,7 +74,8 @@ sources:
 - title: The capacity of private information retrieval from coded storage systems with colluding, robust
     and byzantine servers
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Rui Sun
+  - Yiwei Zhang
   id: https://arxiv.org/abs/2610.37412
   type: paper
   relationship: background
@@ -80,7 +83,7 @@ sources:
     expressions with it (no scheme is defined in Lean).
 - title: Infinitely Many Information Inequalities
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - František Matúš
   id: https://doi.org/10.1109/ISIT.2007.4557201
   type: paper
   relationship: background
@@ -88,7 +91,7 @@ sources:
     T1h checks it on singleton instances of h_uncond.
 - title: Module-Lattice-Based Key-Encapsulation Mechanism Standard (FIPS 203)
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - National Institute of Standards and Technology
   id: https://doi.org/10.6028/NIST.FIPS.203
   type: standard
   relationship: background
@@ -97,7 +100,7 @@ sources:
     no 2^-174 threshold is stated.
 - title: Quantum Algorithms for Lattice Problems
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Yilei Chen
   id: https://eprint.iacr.org/2024/555
   type: paper
   relationship: background
@@ -105,7 +108,8 @@ sources:
     Step 9 bug was found by Hongxun Wu and, independently, Thomas Vidick (author note on the ePrint page).
 - title: Equations for secant varieties of Veronese and other varieties
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - J. M. Landsberg
+  - Giorgio Ottaviani
   id: https://doi.org/10.1007/s10231-011-0238-6
   type: paper
   relationship: background
@@ -113,14 +117,15 @@ sources:
     left-inverses.
 - title: On multiplication of 2 x 2 matrices
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Shmuel Winograd
   id: https://doi.org/10.1016/0024-3795(71)90009-7
   type: paper
   relationship: background
   note: Known result rank(<2,2,2>) = 7; T3h formalizes it over every SimpleField F.
 - title: On the optimal evaluation of a set of bilinear forms
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Roger W. Brockett
+  - David Dobkin
   id: https://doi.org/10.1016/0024-3795(78)90012-5
   type: paper
   relationship: background
@@ -128,7 +133,7 @@ sources:
     substitution-method bound 2m^2-m.
 - title: On the Shannon capacity of a graph
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - László Lovász
   id: https://doi.org/10.1109/TIT.1979.1055985
   type: paper
   relationship: background
@@ -136,7 +141,7 @@ sources:
     gives the integer form for C_5 and T3l a conditional form for conference graphs.
 - title: On some problems of Lovasz concerning the Shannon capacity of a graph
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Willem Haemers
   id: https://doi.org/10.1109/TIT.1979.1056027
   type: paper
   relationship: background
@@ -144,21 +149,21 @@ sources:
     C_7.
 - title: Fast Probabilistic Algorithms for Verification of Polynomial Identities
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Jacob T. Schwartz
   id: https://doi.org/10.1145/322217.322225
   type: paper
   relationship: background
   note: Schwartz-Zippel root bound, formalized over every SimpleField F in T3k.
 - title: Probabilistic Algorithms for Sparse Polynomials
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Richard Zippel
   id: https://doi.org/10.1007/3-540-09519-5_73
   type: paper
   relationship: background
   note: Multivariate polynomial root bound formalized in Theorem T3k.
 - title: On Orthogonal Matrices
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - R. E. A. C. Paley
   id: https://doi.org/10.1002/sapm1933121311
   type: paper
   relationship: background
@@ -166,7 +171,7 @@ sources:
     proved in Lean for P_5, P_13 and P_17 only.
 - title: A 5/2 n^2-Lower Bound for the Rank of n x n-Matrix Multiplication over Arbitrary Fields
   authors:
-  - Alexander Stephen Donahue (ORCID 0009-0006-8168-9648, Independent Researcher, Spokane, WA, USA)
+  - Markus Bläser
   id: https://doi.org/10.1109/SFFCS.1999.814576
   type: paper
   relationship: background

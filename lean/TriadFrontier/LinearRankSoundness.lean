@@ -970,21 +970,35 @@ theorem gf2RankSparse_sound (d : Nat) (rows : List (List Nat)) :
 
 /-- Interpret a dense `List Nat` row as a vector in `(Fin p)^d`. -/
 def denseVec2 (row : List Nat) (j : Nat) : Fin 2 :=
-  ⟨row.getD j 0 % 2, Nat.mod_lt _ (by decide)⟩
+  ⟨row.getD j 0 % 2, Nat.mod_lt _ (Nat.zero_lt_succ 1)⟩
 
 def denseVec3 (row : List Nat) (j : Nat) : Fin 3 :=
-  ⟨row.getD j 0 % 3, Nat.mod_lt _ (by decide)⟩
+  ⟨row.getD j 0 % 3, Nat.mod_lt _ (Nat.zero_lt_succ 2)⟩
 
 theorem fin2_self_inv : ∀ x : Fin 2, x ≠ 0 → x * x = 1 := by decide
 
 theorem fin3_self_inv : ∀ x : Fin 3, x ≠ 0 → x * x = 1 := by decide
 
+private theorem matRankModP_go_succ (p col fuel' rk : Nat) (A : List (List Nat)) :
+    matRankModP.go p col (fuel' + 1) A rk =
+      Option.casesOn (motive := fun _ => Nat) (A.find? (fun r => r.getD col 0 % p != 0))
+        (matRankModP.go p (col + 1) fuel' A rk)
+        (fun piv =>
+          let pv := piv.getD col 0 % p
+          let pivNorm := piv.map (fun x => (x * pv) % p)
+          let rest := A.erase piv
+          let elim := rest.map (fun r =>
+            let f := r.getD col 0 % p
+            if f == 0 then r
+            else (r.zip pivNorm).map (fun ab => (ab.1 + p * p - (f * ab.2) % p) % p))
+          matRankModP.go p (col + 1) fuel' elim (rk + 1)) := rfl
+
 theorem matRankModP_go_shift (p : Nat) :
     ∀ (fuel col rk : Nat) (A : List (List Nat)),
       matRankModP.go p col fuel A rk = rk + matRankModP.go p col fuel A 0
-  | 0, _, _, _ => by simp [matRankModP.go]
+  | 0, _, _, _ => rfl
   | fuel' + 1, col, rk, A => by
-    unfold matRankModP.go
+    rw [matRankModP_go_succ, matRankModP_go_succ]
     cases A.find? (fun r => r.getD col 0 % p != 0) with
     | none => exact matRankModP_go_shift p fuel' (col + 1) rk A
     | some piv =>
@@ -1118,7 +1132,7 @@ theorem matRankModP_go_sound_aux (p : Nat) (hp : 0 < p) (F : Type) [SimpleField 
     rw [linCombList, (hzero_iff (r.getD j 0)).mpr (hvan r hr j (by omega))]
   | fuel' + 1, col, A, hcd, hlen, hvan => by
     intro toV
-    unfold matRankModP.go
+    rw [matRankModP_go_succ]
     cases hfind : A.find? (fun r => r.getD col 0 % p != 0) with
     | none =>
       have hvan' : ∀ r ∈ A, ∀ j, j < col + 1 → r.getD j 0 % p = 0 := by

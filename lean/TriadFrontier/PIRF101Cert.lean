@@ -59,7 +59,7 @@ def f101InvNat (a : Nat) : Nat :=
 
 def f101Inv (a : Fin 101) : Fin 101 := ofMod101 (f101InvNat a.val)
 
-private theorem f101_mul_inv_all :
+theorem f101_mul_inv_all :
     ∀ a : Fin 101, a.val ≠ 0 → (a.val * (f101InvNat a.val % 101)) % 101 = 1 := by decide
 
 instance instSimpleFieldFin101 : SimpleField (Fin 101) where
@@ -86,8 +86,7 @@ instance instSimpleFieldFin101 : SimpleField (Fin 101) where
     apply Fin.ext
     change (a.val + (101 - a.val) % 101) % 101 = 0
     rw [Nat.add_mod_mod]
-    have hlt := a.isLt
-    have hsum : a.val + (101 - a.val) = 101 := by omega
+    have hsum : a.val + (101 - a.val) = 101 := Nat.add_sub_of_le (Nat.le_of_lt a.isLt)
     rw [hsum]
   sub_eq _ _ := rfl
   mul_assoc a b c := by

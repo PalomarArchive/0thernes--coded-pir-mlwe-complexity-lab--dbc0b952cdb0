@@ -77,7 +77,9 @@ theorem adv_c5_no_3_indep (f : Nat → Nat) :
     have hnf := hind.2.1 i j hi hj hne
     unfold strongPowAdj
     rw [beq_false_of_ne hnf]
-    simp only [Bool.false_eq_true, ↓reduceIte, strongPowAdjGo, digit, Nat.pow_zero, Nat.div_one,
+    have hgo1 : strongPowAdjGo 5 c5Adj (f i) (f j) 1 =
+        ((digit 5 (f i) 0 == digit 5 (f j) 0 || c5Adj (digit 5 (f i) 0) (digit 5 (f j) 0)) && true) := rfl
+    simp only [Bool.false_eq_true, ↓reduceIte, hgo1, digit, Nat.pow_zero, Nat.div_one,
                Nat.mod_eq_of_lt (hind.1 i hi), Nat.mod_eq_of_lt (hind.1 j hj),
                beq_false_of_ne hnf, hna]
     rfl
@@ -102,7 +104,9 @@ theorem adv_p13_no_4_indep (f : Nat → Nat) :
     have hnf := hind.2.1 i j hi hj hne
     unfold strongPowAdj
     rw [beq_false_of_ne hnf]
-    simp only [Bool.false_eq_true, ↓reduceIte, strongPowAdjGo, digit, Nat.pow_zero, Nat.div_one,
+    have hgo1 : strongPowAdjGo 13 paley13Adj (f i) (f j) 1 =
+        ((digit 13 (f i) 0 == digit 13 (f j) 0 || paley13Adj (digit 13 (f i) 0) (digit 13 (f j) 0)) && true) := rfl
+    simp only [Bool.false_eq_true, ↓reduceIte, hgo1, digit, Nat.pow_zero, Nat.div_one,
                Nat.mod_eq_of_lt (hind.1 i hi), Nat.mod_eq_of_lt (hind.1 j hj),
                beq_false_of_ne hnf, hna]
     rfl

@@ -751,9 +751,8 @@ def deltaInt (i j : Nat) : Int :=
   if i = j then 1 else 0
 
 /-- Integer finite sum `∑_{r < N} f r`. -/
-def sumIntC : Nat → (Nat → Int) → Int
-  | 0, _ => 0
-  | n + 1, f => sumIntC n f + f n
+def sumIntC (n : Nat) (f : Nat → Int) : Int :=
+  Nat.rec (0 : Int) (fun k ih => ih + f k) n
 
 /-- Strongly regular conference graph `(4k+1, 2k, k-1, k)`:
     symmetric, loopless, `2k`-regular, and `A^2 + A - k I = k J`. -/
@@ -812,41 +811,44 @@ theorem confWeight_nonneg (k : Nat) (hk : 1 ≤ k) (s : Nat) : qnonneg (4 * k + 
     right; right
     refine ⟨by omega, by omega, by omega⟩
 
+private theorem sumIntC_zero_eq (f : Nat → Int) : sumIntC 0 f = 0 := rfl
+private theorem sumIntC_succ_eq (n : Nat) (f : Nat → Int) : sumIntC (n + 1) f = sumIntC n f + f n := rfl
+
 private theorem sumIntC_congr (N : Nat) (f g : Nat → Int) (h : ∀ i, i < N → f i = g i) :
     sumIntC N f = sumIntC N g := by
   induction N with
   | zero => rfl
-  | succ n ih => simp only [sumIntC]; rw [ih (fun i hi => h i (Nat.lt_succ_of_lt hi)), h n (Nat.lt_succ_self n)]
+  | succ n ih => simp only [sumIntC_succ_eq]; rw [ih (fun i hi => h i (Nat.lt_succ_of_lt hi)), h n (Nat.lt_succ_self n)]
 
 private theorem sumIntC_add (N : Nat) (f g : Nat → Int) :
     sumIntC N (fun i => f i + g i) = sumIntC N f + sumIntC N g := by
   induction N with
   | zero => rfl
-  | succ n ih => simp only [sumIntC, ih]; omega
+  | succ n ih => simp only [sumIntC_succ_eq, ih]; omega
 
 private theorem sumIntC_sub (N : Nat) (f g : Nat → Int) :
     sumIntC N (fun i => f i - g i) = sumIntC N f - sumIntC N g := by
   induction N with
   | zero => rfl
-  | succ n ih => simp only [sumIntC, ih]; omega
+  | succ n ih => simp only [sumIntC_succ_eq, ih]; omega
 
 private theorem sumIntC_mul_left (N : Nat) (c : Int) (f : Nat → Int) :
     sumIntC N (fun i => c * f i) = c * sumIntC N f := by
   induction N with
-  | zero => simp [sumIntC]
-  | succ n ih => simp only [sumIntC, ih, Int.mul_add]
+  | zero => simp [sumIntC_zero_eq]
+  | succ n ih => simp only [sumIntC_succ_eq, ih, Int.mul_add]
 
 private theorem sumIntC_const (N : Nat) (c : Int) : sumIntC N (fun _ => c) = (N : Int) * c := by
   induction N with
-  | zero => simp [sumIntC]
-  | succ n ih => simp only [sumIntC, ih, Int.natCast_succ, Int.add_mul, Int.one_mul]
+  | zero => simp [sumIntC_zero_eq]
+  | succ n ih => simp only [sumIntC_succ_eq, ih, Int.natCast_succ, Int.add_mul, Int.one_mul]
 
 private theorem sumIntC_delta (N j : Nat) (hj : j < N) (f : Nat → Int) :
     sumIntC N (fun r => deltaInt r j * f r) = f j := by
   induction N with
   | zero => omega
   | succ n ih =>
-    simp only [sumIntC]
+    simp only [sumIntC_succ_eq]
     cases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hj) with
     | inl heq =>
       subst heq
@@ -866,7 +868,7 @@ private theorem sumQ_proj (D N : Nat) (f : Nat → QuadInt D) :
     sumQ N f = ⟨sumIntC N (fun i => (f i).a), sumIntC N (fun i => (f i).b)⟩ := by
   induction N with
   | zero => rfl
-  | succ n ih => simp only [sumQ, sumIntC, ih, qadd]
+  | succ n ih => simp only [sumQ, sumIntC_succ_eq, ih, qadd]
 
 /-- **Key Symbolic Conference Matrix Identity:**
     For EVERY conference graph `(4k+1, 2k, k-1, k)`, the `p × p` matrix `R = 2p A + p(1+√p) I - (p+√p) J`
@@ -1813,7 +1815,10 @@ theorem self_comp_indep_lift (n : Nat) (adj : Nat → Nat → Bool) (φ : Nat �
         exact hne hdiv
       unfold strongPowAdj
       rw [beq_false_of_ne hne_ind]
-      simp only [Bool.false_eq_true, ↓reduceIte, strongPowAdjGo, digit, Nat.pow_zero, Nat.pow_one, Nat.div_one]
+      have hgo2 : strongPowAdjGo n adj (ind2 x) (ind2 y) 2 =
+          ((digit n (ind2 x) 1 == digit n (ind2 y) 1 || adj (digit n (ind2 x) 1) (digit n (ind2 y) 1)) &&
+           ((digit n (ind2 x) 0 == digit n (ind2 y) 0 || adj (digit n (ind2 x) 0) (digit n (ind2 y) 0)) && true)) := rfl
+      simp only [Bool.false_eq_true, ↓reduceIte, hgo2, digit, Nat.pow_zero, Nat.pow_one, Nat.div_one]
       dsimp only [ind2]
       have h0x : (x * n + φ x) % n = φ x := by
         rw [Nat.mul_comm x n, Nat.mul_add_mod, Nat.mod_eq_of_lt (hφ.1 x hx)]
